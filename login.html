@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="A new web page">
+    <meta name="robots" content="index, follow">
+    <link rel="icon" href="favicon.ico">
+    <link rel="stylesheet" href="login.css">
+    <title>login adm</title>
+
+</head>
+<body>
+     <div class="navbar">
+        <nav class="nav">
+           <img src="img/logo.jpg">
+        </nav>
+     </div>
+     
+     <div class="box">
+<h1>Login adm</h1>
+       <div class="content">
+<form id="loginForm">
+  <input type="password" id="senha" placeholder="Senha" required class="itens">
+  <input type="email" id="email" placeholder="E-mail" required class="itens">
+
+  <button class="iten type="submit">Próximo</button>
+</form>
+
+<div id="codeBox" style="display:none">
+<div class="code-container">
+  <input id="code"type="tel" maxlength="1" class="code">
+  <input id="code"type="tel" maxlength="1" class="code">
+  <input id="code"type="tel" maxlength="1" class="code">
+  <input id="code"type="tel" maxlength="1" class="code">
+  <input id="code"type="tel" maxlength="1" class="code">
+  <input id="code"type="tel" maxlength="1" class="code">
+</div>
+  <small id="erro" style="color:red"></small>
+  <a href="#" id="entrar">Entrar</a>
+</div>
+
+<script>
+let sessionId = "";
+
+document.getElementById("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const senha = senha.value;
+  const email = email.value;
+
+  const res = await fetch("login.php", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ senha, email })
+  });
+
+  const data = await res.json();
+
+  if (data.ok) {
+    sessionId = data.session;
+    document.getElementById("codeBox").style.display = "block";
+  } else {
+    alert("Senha ou e-mail inválidos");
+  }
+});
+
+document.getElementById("entrar").onclick = async e => {
+  e.preventDefault();
+
+  const code = document.getElementById("code").value;
+
+  const res = await fetch("verificar_codigo.php", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ code, sessionId })
+  });
+
+  const data = await res.json();
+
+  if (data.ok) {
+    window.location.href = "admin/admin.html";
+  } else {
+    document.getElementById("erro").innerText = "Código incorreto";
+  }
+};
+</script>
+       </d>
+     </div>
+     <footer class="footer">
+  <p>© 2025 Vortexbux — Todos os direitos reservados</p>
+</footer>
+<script src="login.js"></script>
+</body>
+</html>
